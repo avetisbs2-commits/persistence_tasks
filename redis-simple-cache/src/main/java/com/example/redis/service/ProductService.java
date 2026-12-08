@@ -3,6 +3,7 @@ package com.example.redis.service;
 import com.example.redis.cache.ProductCache;
 import com.example.redis.database.SlowProductDatabase;
 import com.example.redis.entity.Product;
+import com.example.redis.mapper.ProductMapper;
 
 /**
  * What the rest of the application uses. It combines the database (the truth) and the cache (a fast copy).
@@ -30,7 +31,25 @@ public class ProductService {
         // 4. null -> cache.putMissing(id).   Otherwise -> cache.put(product).
         // 5. Return what the database gave.
 
-        return database.findById(id);       // TEMPORARY - no caching yet
+        Product product = cache.get(id);
+
+        if (product != null) {
+            return product;
+        }
+
+        if (cache.isMarkedMissing(id)) {
+            return null;
+        }
+
+        product = database.findById(id);
+
+        if (product == null) {
+            cache.putMissing(id);
+        } else {
+            cache.put(product);
+        }
+
+        return product;
     }
 
     /**
@@ -39,13 +58,17 @@ public class ProductService {
     public void save(Product product) {
         // TODO: first save in the database, THEN evict from the cache. (Why this order? See README.md.)
 
-        database.save(product);             // TEMPORARY - the cache becomes stale
+        database.save(product);
+        cache.evict(product.getId());
     }
 
-    /** Deletes the product. True if it existed. The cache must not keep it. */
+    /**
+     * Deletes the product. True if it existed. The cache must not keep it.
+     */
     public boolean deleteById(long id) {
         // TODO
-
-        return database.deleteById(id);     // TEMPORARY
+        boolean deleted = database.deleteById(id);
+        cache.evict(id);
+        return deleted;
     }
 }

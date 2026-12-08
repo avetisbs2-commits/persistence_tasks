@@ -1,7 +1,10 @@
 package com.example.redis.cache;
 
 import com.example.redis.entity.Product;
+import com.example.redis.mapper.ProductMapper;
 import redis.clients.jedis.JedisPooled;
+
+
 
 /**
  * Keeps products in Redis.
@@ -46,18 +49,23 @@ public class ProductCache {
     /** Saves the product as JSON under key(product.getId()), for ttlSeconds. */
     public void put(Product product) {
         // TODO
+        redis.setex( key(product.getId()), ttlSeconds ,ProductMapper.toJson(product));
     }
 
     /** The cached product, or null when it is not cached. The MISSING marker is not a product: return null for it. */
     public Product get(long id) {
         // TODO
-
-        return null;        // TEMPORARY
+        String value = redis.get(key(id));
+        if(MISSING.equals(value) || value == null){
+            return null;
+        }
+        return ProductMapper.fromJson(value);
     }
 
     /** Remembers that this product does not exist: save MISSING under its key, for missingTtlSeconds. */
     public void putMissing(long id) {
         // TODO
+        redis.setex( key(id), missingTtlSeconds , MISSING);
     }
 
     /** True when the key of this product holds the MISSING marker. PROVIDED. */
@@ -68,14 +76,12 @@ public class ProductCache {
     /** Removes the product from the cache. True if there was something to remove. */
     public boolean evict(long id) {
         // TODO
-
-        return false;       // TEMPORARY
+        return redis.del(key(id)) > 0;
     }
 
     /** Seconds left before the entry expires (-2 when it is not cached). */
     public long secondsToLive(long id) {
         // TODO
-
-        return -2;          // TEMPORARY
+        return redis.ttl(key(id));
     }
 }

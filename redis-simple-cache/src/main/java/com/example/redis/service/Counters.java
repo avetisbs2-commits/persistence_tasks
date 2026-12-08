@@ -26,15 +26,22 @@ public class Counters {
     /** Counts one more view of a product and returns the total. Key: prefix + "views:" + productId */
     public long recordView(long productId) {
         // TODO
+        String key = prefix + "views:" + productId;
 
-        return 0;           // TEMPORARY
+        return redis.incr(key);
     }
 
     /** How many views the product has (0 when nobody looked). */
     public long getViews(long productId) {
         // TODO
+        String key = prefix + "views:" + productId;
+        String value = redis.get(key);
 
-        return 0;           // TEMPORARY
+        if (value == null) {
+            return 0;
+        }
+
+        return Long.parseLong(value);
     }
 
     /**
@@ -47,7 +54,15 @@ public class Counters {
         // 2. If the result is 1, this is the first request of a new window: expire the key after windowSeconds.
         //    (Only then! If you do it on every request, a busy client never gets a new window.)
         // 3. Allowed when the number is not greater than limit.
+        String key = prefix + "rate:" + clientId;
+        long count = redis.incr(key);
+        if (count == 1){
+            redis.expire(key ,windowSeconds);
+        }
+        if (count > limit){
+            return false;
+        }
 
-        return true;        // TEMPORARY
+        return true;
     }
 }
