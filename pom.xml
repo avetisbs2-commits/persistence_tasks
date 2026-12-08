@@ -13,6 +13,7 @@
         <module>jpa-simple-crud</module>
         <module>jdbc-simple-crud</module>
         <module>mongodb-simple-crud</module>
+        <module>redis-simple-cache</module>
         <module>sql-todo-scripts</module>
     </modules>
 

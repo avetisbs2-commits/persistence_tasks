@@ -9,6 +9,7 @@ JPA
 Hibernate
 JDBC
 NoSQL (MongoDB)
+caching (Redis)
 transactions
 relationships
 queries
@@ -35,6 +36,10 @@ persistence_tasks/
 │   ├── README.md
 │   ├── pom.xml
 │   └── src/
+├── redis-simple-cache/
+│   ├── README.md
+│   ├── pom.xml
+│   └── src/
 └── sql-todo-scripts/
     ├── README.md
     ├── pom.xml
@@ -47,6 +52,7 @@ persistence_tasks/
 jpa-simple-crud
 jdbc-simple-crud
 mongodb-simple-crud
+redis-simple-cache
 sql-todo-scripts
 ```
 
@@ -85,6 +91,18 @@ Maven
 ```
 
 No Spring and no mapping library is used. The module starts with a short explanation of NoSQL (documents, collections, flexible schema, embedding) and shows how to **install MongoDB on your own computer** and connect to it. Students need a running MongoDB server.
+
+## Redis Simple Cache
+
+Practice **caching** with Redis:
+
+```text
+Java
+Redis
+Maven
+```
+
+No Spring is used. The module explains hits, misses, expiry, invalidation and the cache-aside pattern, and shows how to **install Redis on your own computer**. Students need a running Redis server.
 
 ## SQL TODO Scripts
 
@@ -140,6 +158,18 @@ Create an `Application` configuration for MongoDB (a MongoDB server must be inst
 /Users/tigranho/Projects/test/persistence_tasks/mongodb-simple-crud
 ```
 
+Create an `Application` configuration for Redis (a Redis server must be installed and running):
+
+- Name: `Redis Simple Cache`
+- Main class: `com.example.redis.Main`
+- Module classpath: `redis-simple-cache`
+- JRE: project default JDK 21
+- Working directory:
+
+```text
+/Users/tigranho/Projects/test/persistence_tasks/redis-simple-cache
+```
+
 Create another `Application` configuration for JDBC:
 
 - Name: `JDBC Simple CRUD`
@@ -184,6 +214,15 @@ mvn clean package
 ```
 
 The MongoDB tests are skipped when no MongoDB server is running, so the root build does not fail on a computer without MongoDB.
+
+From only the Redis module:
+
+```bash
+cd /Users/tigranho/Projects/test/persistence_tasks/redis-simple-cache
+mvn clean package
+```
+
+The Redis tests that need a server are skipped when Redis is not running.
 
 For the SQL module, open the files under:
 
